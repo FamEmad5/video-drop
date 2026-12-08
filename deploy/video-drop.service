@@ -1,0 +1,31 @@
+# /etc/systemd/system/video-drop.service
+# Adjust User, WorkingDirectory and the Environment lines for your server.
+[Unit]
+Description=video-drop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=videodrop
+WorkingDirectory=/srv/video-drop
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=BASE_URL=https://files.example.com
+Environment=DATA_DIR=/srv/video-drop/data
+Environment=TRUST_PROXY=1
+Environment=COOKIE_SECURE=1
+Environment=MAX_UPLOAD_BYTES=16GB
+# Put ADMIN_PASSWORD and APP_SECRET in a root-owned file instead of here:
+EnvironmentFile=/etc/video-drop.env
+ExecStart=/usr/bin/node src/index.js
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/video-drop/data
+
+[Install]
+WantedBy=multi-user.target
